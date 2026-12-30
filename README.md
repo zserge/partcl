@@ -26,14 +26,18 @@ Built-in commands:
 
 ```c
 struct tcl tcl;
-const char *s = "set x 4; puts [+ [* $x 10] 2]";
+const char *s = "set x 4; + [* $x 10] 2";
 
 tcl_init(&tcl);
-if (tcl_eval(&tcl, s, strlen(s)) != FERROR) {
+if (tcl_eval(&tcl, s, strlen(s) + 1) != FERROR) {
     printf("%.*s\n", tcl_length(tcl.result), tcl_string(tcl.result));
 }
 tcl_destroy(&tcl);
 ```
+
+For a NUL-terminated script, include the terminating NUL in the length passed
+to `tcl_eval` so the lexer can recognize the end of the final command.
+The example above prints `42`.
 
 ## Language syntax
 
